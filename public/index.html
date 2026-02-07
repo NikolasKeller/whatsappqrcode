@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ClawChannels Gateway - OpenClaw</title>
+    <title>ClawChannels Onboarding - OpenClaw</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --primary: #6366f1;
-            --primary-dark: #4f46e5;
-            --secondary: #10b981;
+            --primary-hover: #4f46e5;
             --bg-dark: #0f172a;
             --card-bg: rgba(30, 41, 59, 0.7);
             --text-main: #f8fafc;
@@ -19,6 +19,7 @@
             --whatsapp: #25d366;
             --telegram: #0088cc;
             --glass-border: rgba(255, 255, 255, 0.1);
+            --input-bg: rgba(0, 0, 0, 0.2);
         }
 
         * {
@@ -28,158 +29,195 @@
         }
 
         body {
-            font-family: 'Outfit', -apple-system, sans-serif;
+            font-family: 'Outfit', sans-serif;
             background-color: var(--bg-dark);
-            background-image: 
-                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.1) 0px, transparent 50%);
+            background-image:
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.1) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.05) 0px, transparent 50%);
             color: var(--text-main);
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 20px;
-            overflow-x: hidden;
+            padding: 24px;
+            line-height: 1.5;
         }
 
         .container {
             background: var(--card-bg);
-            backdrop-filter: blur(12px);
+            backdrop-filter: blur(16px);
             border: 1px solid var(--glass-border);
-            border-radius: 24px;
-            padding: 40px;
+            border-radius: 32px;
+            padding: 48px;
             max-width: 600px;
             width: 100%;
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-            animation: fadeIn 0.8s ease-out;
+            animation: containerAppear 0.6s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
+        @keyframes containerAppear {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         header {
-            text-align: center;
-            margin-bottom: 30px;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .channel-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .channel-icon.telegram {
+            background: var(--telegram);
+        }
+
+        .channel-icon.whatsapp {
+            background: var(--whatsapp);
+        }
+
+        .channel-icon svg {
+            width: 28px;
+            height: 28px;
+            fill: white;
         }
 
         h1 {
-            font-size: 32px;
+            font-size: 28px;
             font-weight: 700;
-            background: linear-gradient(to right, #818cf8, #34d399);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 8px;
-        }
-
-        .subtitle {
-            color: var(--text-dim);
-            font-size: 16px;
         }
 
         /* Tabs */
         .tabs {
             display: flex;
-            background: rgba(0, 0, 0, 0.2);
-            padding: 6px;
-            border-radius: 14px;
-            margin-bottom: 30px;
-            border: 1px solid var(--glass-border);
+            gap: 12px;
+            margin-bottom: 40px;
         }
 
         .tab {
-            flex: 1;
-            padding: 12px;
-            text-align: center;
-            cursor: pointer;
-            border-radius: 10px;
+            padding: 10px 20px;
+            border-radius: 99px;
+            font-size: 14px;
             font-weight: 600;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid var(--glass-border);
             color: var(--text-dim);
-        }
-
-        .tab svg {
-            width: 18px;
-            height: 18px;
-            fill: currentColor;
         }
 
         .tab.active {
-            background: var(--primary);
+            background: rgba(255, 255, 255, 0.1);
             color: white;
-            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+            border-color: white;
         }
 
-        .tab:hover:not(.active) {
-            background: rgba(255, 255, 255, 0.05);
+        /* Instructions */
+        h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 24px;
+        }
+
+        .steps {
+            list-style: none;
+            margin-bottom: 32px;
+        }
+
+        .steps li {
+            position: relative;
+            padding-left: 32px;
+            margin-bottom: 16px;
+            color: var(--text-dim);
+            font-size: 16px;
+        }
+
+        .steps li::before {
+            content: counter(step-counter);
+            counter-increment: step-counter;
+            position: absolute;
+            left: 0;
+            top: 2px;
+            width: 20px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
             color: var(--text-main);
         }
 
-        /* Content Sections */
-        .section {
-            display: none;
-            animation: slideIn 0.4s ease-out;
+        .steps {
+            counter-reset: step-counter;
         }
 
-        .section.active {
+        .steps li b {
+            color: var(--text-main);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .highlight {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            color: var(--text-main);
+        }
+
+        /* Input */
+        .input-label {
             display: block;
-        }
-
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateX(10px); }
-            to { opacity: 1; transform: translateX(0); }
-        }
-
-        /* Shared UI Elements */
-        .card {
-            background: rgba(0, 0, 0, 0.2);
-            border: 1px solid var(--glass-border);
-            border-radius: 16px;
-            padding: 24px;
-            margin-bottom: 20px;
-            position: relative;
-            overflow: hidden;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text-main);
         }
 
         .input-group {
-            margin-bottom: 20px;
-        }
-
-        label {
-            display: block;
-            font-size: 14px;
-            color: var(--text-dim);
-            margin-bottom: 8px;
-            font-weight: 500;
+            margin-bottom: 24px;
         }
 
         input {
             width: 100%;
-            padding: 12px 16px;
-            background: rgba(0, 0, 0, 0.3);
+            padding: 16px 20px;
+            background: var(--input-bg);
             border: 1px solid var(--glass-border);
-            border-radius: 10px;
+            border-radius: 16px;
             color: white;
-            font-family: inherit;
+            font-size: 16px;
             transition: all 0.3s;
         }
 
         input:focus {
             outline: none;
             border-color: var(--primary);
-            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+            background: rgba(0, 0, 0, 0.4);
         }
 
+        /* Buttons */
         .btn {
             width: 100%;
-            padding: 14px;
+            padding: 16px;
             border: none;
-            border-radius: 12px;
+            border-radius: 16px;
             font-size: 16px;
             font-weight: 600;
             cursor: pointer;
@@ -187,353 +225,286 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 10px;
+            gap: 12px;
         }
 
         .btn-primary {
-            background: var(--primary);
-            color: white;
+            background: #334155;
+            color: var(--text-main);
         }
 
-        .btn-primary:hover {
-            background: var(--primary-dark);
+        .btn-primary:not(:disabled):hover {
+            background: #475569;
             transform: translateY(-2px);
-            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
         }
 
-        .btn-whatsapp {
-            background: var(--whatsapp);
-            color: white;
+        .btn-primary:active {
+            transform: translateY(0);
         }
 
-        .btn-telegram {
-            background: var(--telegram);
-            color: white;
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
         }
 
-        /* WhatsApp Specific */
-        .qr-placeholder {
+        /* WhatsApp Section */
+        #whatsapp-section {
+            text-align: center;
+        }
+
+        .qr-card {
+            background: white;
+            padding: 24px;
+            border-radius: 20px;
             width: 250px;
             height: 250px;
-            background: white;
-            margin: 0 auto;
-            border-radius: 12px;
+            margin: 0 auto 32px;
             display: flex;
             align-items: center;
             justify-content: center;
             position: relative;
+            overflow: hidden;
         }
 
-        #qrImage {
+        #qrImg {
             width: 100%;
             height: 100%;
             display: none;
         }
 
-        #qrImage.show {
+        #qrImg.show {
             display: block;
         }
 
-        .loader {
-            border: 3px solid rgba(0, 0, 0, 0.1);
-            border-top: 3px solid var(--primary);
-            border-radius: 50%;
+        .spinner {
             width: 40px;
             height: 40px;
+            border: 3px solid rgba(0, 0, 0, 0.1);
+            border-top-color: var(--primary);
+            border-radius: 50%;
             animation: spin 1s linear infinite;
         }
 
         @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            to {
+                transform: rotate(360deg);
+            }
         }
 
-        /* Telegram Specific */
-        .pairing-list {
-            margin-top: 20px;
-        }
-
-        .pairing-item {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--glass-border);
-            padding: 16px;
-            border-radius: 12px;
-            display: flex;
-            justify-content: space-between;
+        /* Pairing Overlay */
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            padding: 24px;
             align-items: center;
+            justify-content: center;
+        }
+
+        .overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-dark);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 32px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .modal h3 {
             margin-bottom: 12px;
         }
 
-        .pairing-info h4 {
-            font-size: 14px;
-            margin-bottom: 4px;
-        }
-
-        .pairing-info p {
-            font-size: 12px;
+        .modal p {
             color: var(--text-dim);
+            margin-bottom: 24px;
+            font-size: 14px;
         }
 
-        .badge {
-            padding: 4px 8px;
-            border-radius: 6px;
-            font-size: 11px;
+        .pairing-code-display {
+            font-size: 32px;
             font-weight: 700;
-            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 24px;
         }
 
-        .badge-pending {
-            background: rgba(245, 158, 11, 0.2);
-            color: #fbbf24;
-        }
-
-        /* Status Banner */
-        #notification {
+        /* Notifications */
+        #notify {
             position: fixed;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%) translateY(-100px);
+            top: 24px;
+            right: 24px;
             padding: 16px 24px;
             border-radius: 12px;
+            background: #1e293b;
+            border: 1px solid var(--glass-border);
+            transform: translateX(200%);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             z-index: 1000;
-            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             display: flex;
             align-items: center;
             gap: 12px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
         }
 
-        #notification.visible {
-            transform: translateX(-50%) translateY(0);
+        #notify.show {
+            transform: translateX(0);
         }
 
-        .notify-success { background: #065f46; color: #a7f3d0; border: 1px solid #10b981; }
-        .notify-error { background: #991b1b; color: #fecaca; border: 1px solid #ef4444; }
-        .notify-info { background: #1e40af; color: #bfdbfe; border: 1px solid #3b82f6; }
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: sectionFade 0.4s ease-out;
+        }
+
+        @keyframes sectionFade {
+            from {
+                opacity: 0;
+                transform: translateX(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
     </style>
 </head>
+
 <body>
-    <div id="notification"></div>
+    <div id="notify"></div>
+
+    <div class="overlay" id="pairingOverlay">
+        <div class="modal">
+            <h3>Final Step: Verify</h3>
+            <p>Send any message to your bot on Telegram. It will reply with a code. Enter it below.</p>
+            <div class="input-group">
+                <input type="text" id="pairingCodeInput" placeholder="Enter 6-digit code"
+                    style="text-align: center; font-size: 24px; letter-spacing: 4px;">
+            </div>
+            <button class="btn btn-primary" onclick="confirmPairing()">Complete Verification</button>
+            <button class="btn" style="background: none; color: var(--text-dim); margin-top: 12px;"
+                onclick="closeOverlay()">Cancel</button>
+        </div>
+    </div>
 
     <div class="container">
-        <header>
-            <h1>ClawChannels</h1>
-            <p class="subtitle">Gateway Management for OpenClaw</p>
-        </header>
-
         <div class="tabs">
-            <div class="tab active" onclick="switchTab('whatsapp')">
-                <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-                WhatsApp
+            <div class="tab active" onclick="showTab('telegram')">Telegram</div>
+            <div class="tab" onclick="showTab('whatsapp')">WhatsApp</div>
+        </div>
+
+        <!-- Telegram Onboarding -->
+        <div id="telegram-section" class="section active">
+            <header>
+                <div class="channel-icon telegram">
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.161c-.18.717-.962 4.084-1.362 5.441-.169.575-.386.767-.582.785-.426.04-.749-.241-1.16-.481-1.401-.818-2.204-1.328-3.564-2.13-.889-.53-.314-.821.194-1.28.133-.12.338-.309.684-.627l.102-.095c1.026-.957 1.768-1.649 1.751-1.782-.008-.063-.12-.047-.233-.03-.133.021-.861.451-2.424 1.398l-.132.079c-.43.256-.819.397-1.161.389-.377-.008-1.109-.187-1.652-.345-.666-.194-1.196-.297-1.149-.627.024-.172.285-.348.783-.528l.192-.069c3.159-1.246 5.27-2.065 6.333-2.457 3.033-1.118 3.664-1.312 4.075-1.318.09 0 .285.02.417.116.111.081.142.189.156.273.013.078.026.262.013.414z" />
+                    </svg>
+                </div>
+                <h1>Connect Telegram</h1>
+            </header>
+
+            <h2>How to get your bot token?</h2>
+            <ul class="steps">
+                <li>Open Telegram and go to <b><a href="https://t.me/BotFather" target="_blank"
+                            style="color: var(--telegram); text-decoration: none;">@BotFather</a></b>.</li>
+                <li>Start a chat and type <span class="highlight">/newbot</span>.</li>
+                <li>Follow the prompts to name your bot and choose a username.</li>
+                <li>BotFather will send you a message with your bot token. Copy the entire token (it looks like a long
+                    string of numbers and letters).</li>
+                <li>Paste the token in the field below and click Save & Connect.</li>
+            </ul>
+
+            <div class="input-group">
+                <label class="input-label">Enter bot token</label>
+                <input type="text" id="tgTokenInput" placeholder="1234567890:ABCdefGHIjklMNOpqrsTUVwxyz">
             </div>
-            <div class="tab" onclick="switchTab('telegram')">
-                <svg viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.161c-.18.717-.962 4.084-1.362 5.441-.169.575-.386.767-.582.785-.426.04-.749-.241-1.16-.481-1.401-.818-2.204-1.328-3.564-2.13-.889-.53-.314-.821.194-1.28.133-.12.338-.309.684-.627l.102-.095c1.026-.957 1.768-1.649 1.751-1.782-.008-.063-.12-.047-.233-.03-.133.021-.861.451-2.424 1.398l-.132.079c-.43.256-.819.397-1.161.389-.377-.008-1.109-.187-1.652-.345-.666-.194-1.196-.297-1.149-.627.024-.172.285-.348.783-.528l.192-.069c3.159-1.246 5.27-2.065 6.333-2.457 3.033-1.118 3.664-1.312 4.075-1.318.09 0 .285.02.417.116.111.081.142.189.156.273.013.078.026.262.013.414z"/></svg>
-                Telegram
+
+            <button class="btn btn-primary" id="tgConnectBtn" onclick="saveTelegramToken()">
+                Save & Connect <span style="font-size: 18px;">✓</span>
+            </button>
+
+            <div id="tgStatus" style="margin-top: 24px; text-align: center; display: none;">
+                <div class="pairing-code-display" id="activePairingCode">--- ---</div>
+                <p style="color: var(--text-dim); font-size: 14px;">Waiting for you to message the bot...</p>
             </div>
         </div>
 
-        <!-- WhatsApp Section -->
-        <div id="whatsapp-section" class="section active">
-            <div class="card">
-                <div class="qr-placeholder" id="qrTarget">
-                    <div id="qrLoader" class="loader"></div>
-                    <img id="qrImage" src="" alt="WhatsApp QR">
+        <!-- WhatsApp Onboarding -->
+        <div id="whatsapp-section" class="section">
+            <header>
+                <div class="channel-icon whatsapp">
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+                    </svg>
                 </div>
-                <p id="qrHelp" style="text-align: center; margin-top: 15px; color: var(--text-dim); font-size: 14px;">
-                    Press generate to start login
-                </p>
-                <div id="whatsapp-user-id" style="text-align: center; font-family: monospace; font-size: 12px; margin-top: 10px; opacity: 0.5;"></div>
-            </div>
-            
-            <div id="whatsapp-actions">
-                <button class="btn btn-whatsapp" id="whatsappBtn" onclick="handleWhatsAppAction()">
-                    Generate QR Code
-                </button>
+                <h1>Connect WhatsApp</h1>
+            </header>
+
+            <div class="qr-card">
+                <div id="waLoader" class="spinner"></div>
+                <img id="qrImg" alt="WhatsApp QR">
             </div>
 
-            <div class="card" style="margin-top: 20px; background: rgba(37, 211, 102, 0.05);">
-                <h3 style="font-size: 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
-                    <svg style="width: 18px; height: 18px; fill: var(--whatsapp);" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
-                    How to Link
-                </h3>
-                <ul style="font-size: 14px; color: var(--text-dim); padding-left: 20px;">
-                    <li>Open WhatsApp on your phone</li>
-                    <li>Go to Settings > Linked Devices</li>
-                    <li>Scan this QR code when it appears</li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- Telegram Section -->
-        <div id="telegram-section" class="section">
-            <div class="card">
-                <div class="input-group">
-                    <label>Bot Token (@BotFather)</label>
-                    <input type="password" id="tgToken" placeholder="123456789:ABCdefGHIjklMNOpqrsTUVwxyz">
-                </div>
-                <button class="btn btn-telegram" onclick="updateTelegramConfig()">
-                    Update Configuration
-                </button>
-            </div>
-
-            <div class="card">
-                <h3 style="font-size: 16px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between;">
-                    Pending Pairings
-                    <button onclick="refreshPairings()" style="background: none; border: none; color: var(--primary); cursor: pointer; font-size: 12px;">Refresh</button>
-                </h3>
-                
-                <div id="pairingList" class="pairing-list">
-                    <div style="text-align: center; color: var(--text-dim); padding: 20px; font-size: 14px;">
-                        No pending pairing requests
-                    </div>
-                </div>
-            </div>
-            
-            <p style="text-align: center; font-size: 13px; color: var(--text-dim);">
-                Approving a pairing code allows a user to interact with your agent.
+            <p id="waHelp" style="margin-bottom: 32px; color: var(--text-dim);">
+                Scan the code with your linked device in WhatsApp settings.
             </p>
+
+            <button class="btn btn-primary" id="waBtn" onclick="handleWhatsApp()">
+                Generate QR Code
+            </button>
         </div>
     </div>
 
     <script>
-        let currentTab = 'whatsapp';
+        let currentTab = 'telegram';
         let waUserId = null;
-        let waStatusInterval = null;
-        let waRefreshInterval = null;
+        let waInterval = null;
+        let tgPollInterval = null;
 
-        function switchTab(tabId) {
-            currentTab = tabId;
+        function showTab(id) {
+            currentTab = id;
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-            
-            const selectedTab = document.querySelector(`.tab:nth-child(${tabId === 'whatsapp' ? 1 : 2})`);
-            selectedTab.classList.add('active');
-            document.getElementById(`${tabId}-section`).classList.add('active');
 
-            if (tabId === 'telegram') {
-                refreshPairings();
-            }
+            event.target.classList.add('active');
+            document.getElementById(`${id}-section`).classList.add('active');
+
+            if (id === 'telegram') startTGPairingPoll();
+            else stopTGPairingPoll();
         }
 
-        function notify(message, type = 'info') {
-            const el = document.getElementById('notification');
-            el.textContent = message;
-            el.className = `visible notify-${type}`;
-            setTimeout(() => el.classList.remove('visible'), 5000);
+        function notify(msg, type = 'info') {
+            const el = document.getElementById('notify');
+            el.textContent = msg;
+            el.className = 'show';
+            setTimeout(() => el.classList.remove('show'), 4000);
         }
 
-        // --- WhatsApp Logic ---
-        
-        async function handleWhatsAppAction() {
-            const btn = document.getElementById('whatsappBtn');
-            if (btn.textContent.includes('Logout')) {
-                await logoutWA();
-            } else {
-                await generateQR();
-            }
-        }
+        // --- Telegram Onboarding ---
+        async function saveTelegramToken() {
+            const token = document.getElementById('tgTokenInput').value.trim();
+            if (!token) return notify('Please enter a valid token');
 
-        async function generateQR() {
-            waUserId = `user_${Date.now()}`;
-            document.getElementById('whatsapp-user-id').textContent = `ID: ${waUserId}`;
-            
-            document.getElementById('qrLoader').style.display = 'block';
-            document.getElementById('qrImage').className = '';
-            document.getElementById('qrHelp').textContent = 'Connecting to OpenClaw...';
-            document.getElementById('whatsappBtn').disabled = true;
+            document.getElementById('tgConnectBtn').disabled = true;
+            notify('Connecting bot...');
 
-            try {
-                const res = await fetch(`/api/whatsapp/qr?userId=${waUserId}`, { method: 'POST' });
-                const data = await res.json();
-
-                if (data.success) {
-                    if (data.connected) {
-                        setWAConnected();
-                    } else {
-                        document.getElementById('qrLoader').style.display = 'none';
-                        document.getElementById('qrImage').src = data.qrImage;
-                        document.getElementById('qrImage').className = 'show';
-                        document.getElementById('qrHelp').textContent = 'Scan code in WhatsApp';
-                        notify('QR Code Generated', 'success');
-                        
-                        startWAStatusCheck();
-                        startWARefresh();
-                    }
-                } else {
-                    throw new Error(data.error);
-                }
-            } catch (err) {
-                notify(err.message, 'error');
-                document.getElementById('qrLoader').style.display = 'none';
-                document.getElementById('qrHelp').textContent = 'Failed to generate QR';
-                document.getElementById('whatsappBtn').disabled = false;
-            }
-        }
-
-        async function checkWAStatus() {
-            if (!waUserId) return;
-            const res = await fetch(`/api/whatsapp/status/${waUserId}`);
-            const data = await res.json();
-            if (data.connected) {
-                setWAConnected();
-                stopWAStatusCheck();
-                stopWARefresh();
-            }
-        }
-
-        function setWAConnected() {
-            document.getElementById('qrLoader').style.display = 'none';
-            document.getElementById('qrImage').className = '';
-            document.getElementById('qrHelp').innerHTML = '<span style="color: var(--secondary)">✓ Connected</span>';
-            const btn = document.getElementById('whatsappBtn');
-            btn.textContent = 'Logout WhatsApp';
-            btn.classList.remove('btn-whatsapp');
-            btn.classList.add('btn-primary');
-            btn.disabled = false;
-        }
-
-        async function logoutWA() {
-            if (!waUserId) return;
-            notify('Logging out...', 'info');
-            const res = await fetch(`/api/whatsapp/logout/${waUserId}`, { method: 'DELETE' });
-            const data = await res.json();
-            if (data.success) {
-                notify('Logged out', 'success');
-                waUserId = null;
-                document.getElementById('whatsapp-user-id').textContent = '';
-                document.getElementById('qrHelp').textContent = 'Press generate to start login';
-                const btn = document.getElementById('whatsappBtn');
-                btn.textContent = 'Generate QR Code';
-                btn.classList.add('btn-whatsapp');
-                btn.classList.remove('btn-primary');
-            }
-        }
-
-        function startWAStatusCheck() {
-            clearInterval(waStatusInterval);
-            waStatusInterval = setInterval(checkWAStatus, 3000);
-        }
-        function stopWAStatusCheck() { clearInterval(waStatusInterval); }
-        function startWARefresh() {
-            clearInterval(waRefreshInterval);
-            waRefreshInterval = setInterval(async () => {
-                const res = await fetch(`/api/whatsapp/qr?userId=${waUserId}`, { method: 'POST' });
-                const data = await res.json();
-                if (data.success && data.qrImage) {
-                    document.getElementById('qrImage').src = data.qrImage;
-                }
-            }, 18000);
-        }
-        function stopWARefresh() { clearInterval(waRefreshInterval); }
-
-
-        // --- Telegram Logic ---
-
-        async function updateTelegramConfig() {
-            const token = document.getElementById('tgToken').value;
-            if (!token) return notify('Please enter a token', 'error');
-            
-            notify('Updating config...', 'info');
             try {
                 const res = await fetch('/api/telegram/config', {
                     method: 'POST',
@@ -541,40 +512,42 @@
                     body: JSON.stringify({ botToken: token })
                 });
                 const data = await res.json();
-                if (data.success) notify('Telegram token updated', 'success');
-                else throw new Error(data.error);
-            } catch (err) {
-                notify(err.message, 'error');
-            }
-        }
 
-        async function refreshPairings() {
-            const listEl = document.getElementById('pairingList');
-            try {
-                const res = await fetch('/api/telegram/pairing');
-                const data = await res.json();
-                
-                if (data.pairings && data.pairings.length > 0) {
-                    listEl.innerHTML = data.pairings.map(p => `
-                        <div class="pairing-item">
-                            <div class="pairing-info">
-                                <h4>Code: <span style="color: var(--primary)">${p.code}</span></h4>
-                                <p>User: ${p.username || 'Unknown'} (${p.userId})</p>
-                            </div>
-                            <button class="btn btn-primary" style="width: auto; padding: 8px 16px; font-size: 13px;" 
-                                onclick="approvePairing('${p.code}')">Approve</button>
-                        </div>
-                    `).join('');
+                if (data.success) {
+                    notify('Token saved! Now message your bot.', 'success');
+                    document.getElementById('tgStatus').style.display = 'block';
+                    startTGPairingPoll();
                 } else {
-                    listEl.innerHTML = '<div style="text-align: center; color: var(--text-dim); padding: 20px; font-size: 14px;">No pending pairing requests</div>';
+                    throw new Error(data.error);
                 }
             } catch (err) {
-                console.error(err);
+                notify(err.message, 'error');
+                document.getElementById('tgConnectBtn').disabled = false;
             }
         }
 
-        async function approvePairing(code) {
-            notify(`Approving ${code}...`, 'info');
+        async function startTGPairingPoll() {
+            stopTGPairingPoll();
+            tgPollInterval = setInterval(async () => {
+                try {
+                    const res = await fetch('/api/telegram/pairing');
+                    const data = await res.json();
+                    if (data.pairings && data.pairings.length > 0) {
+                        const pairing = data.pairings[0];
+                        document.getElementById('activePairingCode').textContent = pairing.code;
+                        document.getElementById('pairingOverlay').classList.add('active');
+                    }
+                } catch (e) { }
+            }, 3000);
+        }
+
+        function stopTGPairingPoll() { clearInterval(tgPollInterval); }
+
+        async function confirmPairing() {
+            const code = document.getElementById('pairingCodeInput').value.trim();
+            if (!code) return;
+
+            notify('Verifying code...');
             try {
                 const res = await fetch('/api/telegram/pairing/approve', {
                     method: 'POST',
@@ -583,20 +556,63 @@
                 });
                 const data = await res.json();
                 if (data.success) {
-                    notify('Pairing approved!', 'success');
-                    refreshPairings();
-                } else {
-                    throw new Error(data.error);
+                    notify('Successfully linked!', 'success');
+                    closeOverlay();
+                    document.getElementById('tgStatus').innerHTML = '<div class="pairing-code-display" style="color: var(--whatsapp)">LINKED ✓</div>';
                 }
-            } catch (err) {
-                notify(err.message, 'error');
+            } catch (err) { }
+        }
+
+        function closeOverlay() { document.getElementById('pairingOverlay').classList.remove('active'); }
+
+        // --- WhatsApp Onboarding ---
+        async function handleWhatsApp() {
+            const btn = document.getElementById('waBtn');
+            if (btn.textContent.includes('Logout')) return logoutWA();
+
+            waUserId = `user_${Date.now()}`;
+            document.getElementById('waLoader').style.display = 'block';
+            document.getElementById('qrImg').classList.remove('show');
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(`/api/whatsapp/qr?userId=${waUserId}`, { method: 'POST' });
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('waLoader').style.display = 'none';
+                    document.getElementById('qrImg').src = data.qrImage;
+                    document.getElementById('qrImg').classList.add('show');
+                    startWAStatusLoop();
+                }
+            } catch (e) {
+                notify('Failed to generate code', 'error');
+                btn.disabled = false;
             }
         }
 
-        // Poll pairings every 10s if on Telegram tab
-        setInterval(() => {
-            if (currentTab === 'telegram') refreshPairings();
-        }, 10000);
+        function startWAStatusLoop() {
+            clearInterval(waInterval);
+            waInterval = setInterval(async () => {
+                const res = await fetch(`/api/whatsapp/status/${waUserId}`);
+                const data = await res.json();
+                if (data.connected) {
+                    notify('Connected!', 'success');
+                    document.getElementById('waBtn').textContent = 'Logout WhatsApp';
+                    document.getElementById('waBtn').disabled = false;
+                    document.getElementById('qrImg').style.display = 'none';
+                    document.getElementById('waHelp').textContent = '✓ Your account is linked.';
+                    clearInterval(waInterval);
+                }
+            }, 3000);
+        }
+
+        async function logoutWA() {
+            const res = await fetch(`/api/whatsapp/logout/${waUserId}`, { method: 'DELETE' });
+            if (res.ok) {
+                location.reload();
+            }
+        }
     </script>
 </body>
+
 </html>
