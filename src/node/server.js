@@ -1,5 +1,5 @@
 const express = require('express');
-const { spawn } = require('child_process');
+const { spawn, exec } = require('child_process');
 const path = require('path');
 const fs = require('fs').promises;
 const { createCanvas } = require('canvas');
@@ -7,308 +7,197 @@ const { createCanvas } = require('canvas');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Store active QR sessions
+app.use(express.json());
+app.use(express.static('public'));
+
+// Store active QR sessions for WhatsApp
 const sessions = new Map();
 
 /**
- * Extract ASCII QR code from OpenClaw terminal output
+ * --- WHATSAPP LOGIC ---
  */
+
 function extractASCIIQR(output) {
   const lines = output.split('\n');
   const qrLines = [];
   let capturing = false;
-  
+
   for (const line of lines) {
-    // Start capturing after the "Scan this QR" message
     if (line.includes('Scan this QR in WhatsApp')) {
       capturing = true;
       continue;
     }
-    
-    // Capture lines that contain QR code blocks (█, ▀, ▄, etc.)
     if (capturing) {
-      // QR codes use block characters - check for them
       if (line.includes('█') || line.includes('▀') || line.includes('▄') || line.includes('▌') || line.includes('▐')) {
         qrLines.push(line);
       } else if (qrLines.length > 0 && line.trim() === '') {
-        // Empty line after QR means we're done
         break;
       }
     }
   }
-  
   return qrLines;
 }
 
-/**
- * Convert ASCII QR code to PNG image
- */
 function asciiQRToImage(asciiLines) {
-  if (!asciiLines || asciiLines.length === 0) {
-    throw new Error('No QR code lines to convert');
-  }
-  
-  // Each character in ASCII QR represents pixels
-  // █ (full block) = black, space = white
-  const pixelSize = 8; // Size of each "character" in pixels
-  
-  // Calculate dimensions
+  if (!asciiLines || asciiLines.length === 0) throw new Error('No QR code lines to convert');
+  const pixelSize = 8;
   const maxWidth = Math.max(...asciiLines.map(line => line.length));
   const height = asciiLines.length;
-  
   const canvasWidth = maxWidth * pixelSize;
   const canvasHeight = height * pixelSize;
-  
-  // Create canvas
   const canvas = createCanvas(canvasWidth, canvasHeight);
   const ctx = canvas.getContext('2d');
-  
-  // White background
   ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, 0, canvasWidth, canvasHeight);
-  
-  // Draw QR code
   ctx.fillStyle = '#000000';
-  
   for (let y = 0; y < asciiLines.length; y++) {
     const line = asciiLines[y];
     for (let x = 0; x < line.length; x++) {
       const char = line[x];
-      
-      // Check if character is a "filled" block
       if (char === '█' || char === '▀' || char === '▄' || char === '▌' || char === '▐' || char === '▉') {
         ctx.fillRect(x * pixelSize, y * pixelSize, pixelSize, pixelSize);
       }
-      // For half blocks, draw half
-      else if (char === '▀') {
-        ctx.fillRect(x * pixelSize, y * pixelSize, pixelSize, pixelSize / 2);
-      }
-      else if (char === '▄') {
-        ctx.fillRect(x * pixelSize, y * pixelSize + pixelSize / 2, pixelSize, pixelSize / 2);
-      }
     }
   }
-  
-  // Convert to base64 data URL
   return canvas.toDataURL('image/png');
 }
 
-/**
- * Generate WhatsApp QR code for a user
- */
 async function generateWhatsAppQR(userId) {
   return new Promise((resolve, reject) => {
     const openclaw = spawn('openclaw', ['channels', 'login', '--account', userId], {
       env: { ...process.env, FORCE_COLOR: '1', TERM: 'xterm-256color' }
     });
-    
     let outputBuffer = '';
-    let errorData = '';
     let qrFound = false;
 
     openclaw.stdout.on('data', (data) => {
       const chunk = data.toString();
       outputBuffer += chunk;
-      
-      // Check if we have the QR code header
       if (chunk.includes('Scan this QR in WhatsApp') && !qrFound) {
-        // Wait a bit for the full QR to render (500ms should be enough)
         setTimeout(() => {
           try {
             const asciiLines = extractASCIIQR(outputBuffer);
-            if (asciiLines && asciiLines.length > 10) { // QR codes are typically 30+ lines
+            if (asciiLines && asciiLines.length > 10) {
               qrFound = true;
               const imageData = asciiQRToImage(asciiLines);
-              
-              // Store the process to keep it alive for connection
-              sessions.set(userId, {
-                process: openclaw,
-                qrImage: imageData,
-                timestamp: Date.now(),
-                connected: false
-              });
-              
-              resolve({
-                qrImage: imageData,
-                process: openclaw
-              });
+              sessions.set(userId, { process: openclaw, qrImage: imageData, timestamp: Date.now() });
+              resolve({ qrImage: imageData });
             }
-          } catch (err) {
-            console.error('Error extracting QR:', err);
-          }
-        }, 1000); // Give it 1 second to fully render
+          } catch (err) { console.error('Error extracting QR:', err); }
+        }, 1000);
       }
-    });
-
-    openclaw.stderr.on('data', (data) => {
-      errorData += data.toString();
-      console.error(`OpenClaw error for ${userId}:`, data.toString());
     });
 
     openclaw.on('close', (code) => {
       sessions.delete(userId);
-      if (!qrFound) {
-        reject(new Error(`OpenClaw exited with code ${code}: ${errorData || 'No QR code found'}`));
-      }
+      if (!qrFound) reject(new Error(`OpenClaw exited with code ${code}`));
     });
 
-    // Timeout after 30 seconds
-    setTimeout(() => {
-      if (!qrFound) {
-        openclaw.kill();
-        reject(new Error('QR generation timeout - no QR code appeared'));
-      }
-    }, 30000);
+    setTimeout(() => { if (!qrFound) { openclaw.kill(); reject(new Error('Timeout')); } }, 30000);
   });
 }
 
-/**
- * Check if WhatsApp account is connected
- */
-async function checkConnectionStatus(userId) {
-  const credsPath = path.join(
-    process.env.HOME || '/root',
-    '.openclaw/credentials/whatsapp',
-    userId,
-    'creds.json'
-  );
-  
-  try {
-    await fs.access(credsPath);
-    return true;
-  } catch {
-    return false;
-  }
+async function checkWAStatus(userId) {
+  const home = process.env.HOME || process.env.USERPROFILE || '/root';
+  const credsPath = path.join(home, '.openclaw/credentials/whatsapp', userId, 'creds.json');
+  try { await fs.access(credsPath); return true; } catch { return false; }
 }
-
-// API Routes
 
 app.post('/api/whatsapp/qr', async (req, res) => {
   try {
     const userId = req.query.userId || `user_${Date.now()}`;
-    
-    // Check if already connected
-    const isConnected = await checkConnectionStatus(userId);
-    if (isConnected) {
-      return res.json({
-        success: true,
-        connected: true,
-        message: 'WhatsApp already connected'
-      });
-    }
-
-    // Check if session already exists (avoid multiple spawns)
-    if (sessions.has(userId)) {
-      const session = sessions.get(userId);
-      return res.json({
-        success: true,
-        userId,
-        qrImage: session.qrImage,
-        expiresIn: 20000 // QR refreshes every 20 seconds
-      });
-    }
-
-    // Generate QR code
+    if (await checkWAStatus(userId)) return res.json({ success: true, connected: true });
+    if (sessions.has(userId)) return res.json({ success: true, userId, qrImage: sessions.get(userId).qrImage });
     const result = await generateWhatsAppQR(userId);
-    
-    res.json({
-      success: true,
-      userId,
-      qrImage: result.qrImage,
-      expiresIn: 20000 // OpenClaw refreshes every 10-20 seconds
-    });
-  } catch (error) {
-    console.error('QR generation error:', error);
-    res.status(500).json({
-      success: false,
-      error: error.message
-    });
-  }
+    res.json({ success: true, userId, qrImage: result.qrImage });
+  } catch (error) { res.status(500).json({ success: false, error: error.message }); }
 });
 
 app.get('/api/whatsapp/status/:userId', async (req, res) => {
-  const { userId } = req.params;
-  
   try {
-    const isConnected = await checkConnectionStatus(userId);
-    const session = sessions.get(userId);
-    
-    // If connected, kill the process
-    if (isConnected && session && session.process) {
-      session.process.kill();
-      sessions.delete(userId);
+    const isConnected = await checkWAStatus(req.params.userId);
+    if (isConnected && sessions.has(req.params.userId)) {
+      sessions.get(req.params.userId).process.kill();
+      sessions.delete(req.params.userId);
     }
-    
-    res.json({
-      success: true,
-      connected: isConnected,
-      sessionActive: !!session,
-      timestamp: session?.timestamp
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message
-    });
-  }
+    res.json({ success: true, connected: isConnected });
+  } catch (error) { res.status(500).json({ success: false, error: error.message }); }
 });
 
 app.delete('/api/whatsapp/logout/:userId', async (req, res) => {
-  const { userId } = req.params;
-  
   try {
-    // Kill any active session
-    const session = sessions.get(userId);
-    if (session && session.process) {
-      session.process.kill();
-    }
-    sessions.delete(userId);
-    
-    // Run logout command
-    const logout = spawn('openclaw', ['channels', 'logout', '--account', userId]);
-    
-    logout.on('close', (code) => {
-      res.json({
-        success: code === 0,
-        message: code === 0 ? 'Logged out successfully' : 'Logout failed'
-      });
+    const session = sessions.get(req.params.userId);
+    if (session) session.process.kill();
+    sessions.delete(req.params.userId);
+    exec(`openclaw channels logout --account ${req.params.userId}`, (error) => {
+      res.json({ success: !error });
     });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message
-    });
-  }
+  } catch (error) { res.status(500).json({ success: false, error: error.message }); }
 });
 
-// Serve static files
-app.use(express.static('public'));
+/**
+ * --- TELEGRAM LOGIC ---
+ */
 
-// Cleanup old sessions (older than 2 minutes - QR expires anyway)
-setInterval(() => {
-  const now = Date.now();
-  for (const [userId, session] of sessions.entries()) {
-    if (now - session.timestamp > 120000) {
-      if (session.process) {
-        session.process.kill();
+app.post('/api/telegram/config', async (req, res) => {
+  try {
+    const { botToken } = req.body;
+    if (!botToken) return res.status(400).json({ success: false, error: 'Bot token required' });
+
+    // In a real app, we'd write to a config file OpenClaw reads
+    // For now, let's pretend we update an environment file or config.json
+    const configPath = path.join(process.cwd(), 'config', 'telegram.json');
+    await fs.mkdir(path.dirname(configPath), { recursive: true });
+    await fs.writeFile(configPath, JSON.stringify({ channels: { telegram: { enabled: true, botToken } } }, null, 2));
+
+    // Bonus: Kill and restart gateway if it's running
+    // exec('pm2 restart openclaw-gateway'); 
+
+    res.json({ success: true });
+  } catch (error) { res.status(500).json({ success: false, error: error.message }); }
+});
+
+app.get('/api/telegram/pairing', async (req, res) => {
+  // Execute openclaw pairing list telegram
+  exec('openclaw pairing list telegram', (error, stdout, stderr) => {
+    if (error) {
+      // If it fails because no pairings, return empty list
+      return res.json({ success: true, pairings: [] });
+    }
+
+    // Parse pairings from stdout
+    // Expected format approx: 
+    // Code    User ID    Username
+    // 123456  987654     @username
+    const lines = stdout.trim().split('\n');
+    const pairings = [];
+
+    // Simple parser for table-like output
+    for (let i = 1; i < lines.length; i++) {
+      const parts = lines[i].trim().split(/\s+/);
+      if (parts.length >= 2) {
+        pairings.push({
+          code: parts[0],
+          userId: parts[1],
+          username: parts[2] || 'Unknown'
+        });
       }
-      sessions.delete(userId);
     }
-  }
-}, 30000);
 
-// Cleanup on exit
-process.on('SIGINT', () => {
-  console.log('Shutting down...');
-  for (const [userId, session] of sessions.entries()) {
-    if (session.process) {
-      session.process.kill();
-    }
-  }
-  process.exit(0);
+    res.json({ success: true, pairings });
+  });
+});
+
+app.post('/api/telegram/pairing/approve', async (req, res) => {
+  const { code } = req.body;
+  if (!code) return res.status(400).json({ success: false, error: 'Code required' });
+
+  exec(`openclaw pairing approve telegram ${code}`, (error, stdout, stderr) => {
+    if (error) return res.status(500).json({ success: false, error: stderr || error.message });
+    res.json({ success: true });
+  });
 });
 
 app.listen(PORT, () => {
-  console.log(`WhatsApp QR Server running on port ${PORT}`);
-  console.log(`Open http://localhost:${PORT} in your browser`);
+  console.log(`ClawChannels Gateway running on port ${PORT}`);
 });

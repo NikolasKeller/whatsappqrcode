@@ -3,8 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Connect WhatsApp - OpenClaw</title>
+    <title>ClawChannels Gateway - OpenClaw</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #10b981;
+            --bg-dark: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --whatsapp: #25d366;
+            --telegram: #0088cc;
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -12,72 +28,219 @@
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Outfit', -apple-system, sans-serif;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.1) 0px, transparent 50%);
+            color: var(--text-main);
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
             padding: 20px;
+            overflow-x: hidden;
         }
 
         .container {
-            background: white;
-            border-radius: 20px;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
             padding: 40px;
-            max-width: 500px;
+            max-width: 600px;
             width: 100%;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
         }
 
         h1 {
-            color: #333;
-            margin-bottom: 10px;
-            font-size: 28px;
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(to right, #818cf8, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
         }
 
         .subtitle {
-            color: #666;
-            margin-bottom: 30px;
-            font-size: 14px;
+            color: var(--text-dim);
+            font-size: 16px;
         }
 
-        .qr-container {
-            background: #f5f5f5;
-            border-radius: 15px;
-            padding: 30px;
-            text-align: center;
-            margin-bottom: 20px;
-            min-height: 300px;
+        /* Tabs */
+        .tabs {
             display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 6px;
+            border-radius: 14px;
+            margin-bottom: 30px;
+            border: 1px solid var(--glass-border);
         }
 
-        #qrCode {
-            max-width: 100%;
-            height: auto;
+        .tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
             border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: var(--text-dim);
+        }
+
+        .tab svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .tab:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+        }
+
+        /* Content Sections */
+        .section {
+            display: none;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Shared UI Elements */
+        .card {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            color: var(--text-dim);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            color: white;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-whatsapp {
+            background: var(--whatsapp);
+            color: white;
+        }
+
+        .btn-telegram {
+            background: var(--telegram);
+            color: white;
+        }
+
+        /* WhatsApp Specific */
+        .qr-placeholder {
+            width: 250px;
+            height: 250px;
+            background: white;
+            margin: 0 auto;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        #qrImage {
+            width: 100%;
+            height: 100%;
             display: none;
         }
 
-        #qrCode.show {
+        #qrImage.show {
             display: block;
         }
 
         .loader {
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #667eea;
+            border: 3px solid rgba(0, 0, 0, 0.1);
+            border-top: 3px solid var(--primary);
             border-radius: 50%;
-            width: 50px;
-            height: 50px;
+            width: 40px;
+            height: 40px;
             animation: spin 1s linear infinite;
-            display: none;
-        }
-
-        .loader.show {
-            display: block;
         }
 
         @keyframes spin {
@@ -85,296 +248,355 @@
             100% { transform: rotate(360deg); }
         }
 
-        .status {
-            padding: 15px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-            display: none;
-            font-size: 14px;
-        }
-
-        .status.show {
-            display: block;
-        }
-
-        .status.success {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
-
-        .status.error {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
-        }
-
-        .status.info {
-            background: #d1ecf1;
-            color: #0c5460;
-            border: 1px solid #bee5eb;
-        }
-
-        button {
-            width: 100%;
-            padding: 15px;
-            background: #667eea;
-            color: white;
-            border: none;
-            border-radius: 10px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.3s ease;
-        }
-
-        button:hover {
-            background: #5568d3;
-        }
-
-        button:disabled {
-            background: #ccc;
-            cursor: not-allowed;
-        }
-
-        .instructions {
-            background: #f8f9fa;
-            border-left: 4px solid #667eea;
-            padding: 15px;
+        /* Telegram Specific */
+        .pairing-list {
             margin-top: 20px;
-            border-radius: 5px;
         }
 
-        .instructions h3 {
-            color: #333;
-            font-size: 16px;
-            margin-bottom: 10px;
+        .pairing-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            padding: 16px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
         }
 
-        .instructions ol {
-            margin-left: 20px;
-            color: #666;
+        .pairing-info h4 {
             font-size: 14px;
+            margin-bottom: 4px;
         }
 
-        .instructions li {
-            margin-bottom: 8px;
-        }
-
-        #userId {
-            background: #f8f9fa;
-            padding: 10px;
-            border-radius: 5px;
-            font-family: monospace;
+        .pairing-info p {
             font-size: 12px;
-            color: #666;
-            margin-top: 20px;
-            text-align: center;
+            color: var(--text-dim);
         }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-pending {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+        }
+
+        /* Status Banner */
+        #notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            padding: 16px 24px;
+            border-radius: 12px;
+            z-index: 1000;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        #notification.visible {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .notify-success { background: #065f46; color: #a7f3d0; border: 1px solid #10b981; }
+        .notify-error { background: #991b1b; color: #fecaca; border: 1px solid #ef4444; }
+        .notify-info { background: #1e40af; color: #bfdbfe; border: 1px solid #3b82f6; }
     </style>
 </head>
 <body>
+    <div id="notification"></div>
+
     <div class="container">
-        <h1>🤖 Connect WhatsApp</h1>
-        <p class="subtitle">Scan the QR code with WhatsApp to connect your account</p>
+        <header>
+            <h1>ClawChannels</h1>
+            <p class="subtitle">Gateway Management for OpenClaw</p>
+        </header>
 
-        <div id="status" class="status"></div>
-
-        <div class="qr-container">
-            <div id="loader" class="loader"></div>
-            <img id="qrCode" alt="WhatsApp QR Code">
-            <p id="qrMessage" style="color: #666; margin-top: 15px;"></p>
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('whatsapp')">
+                <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                WhatsApp
+            </div>
+            <div class="tab" onclick="switchTab('telegram')">
+                <svg viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.161c-.18.717-.962 4.084-1.362 5.441-.169.575-.386.767-.582.785-.426.04-.749-.241-1.16-.481-1.401-.818-2.204-1.328-3.564-2.13-.889-.53-.314-.821.194-1.28.133-.12.338-.309.684-.627l.102-.095c1.026-.957 1.768-1.649 1.751-1.782-.008-.063-.12-.047-.233-.03-.133.021-.861.451-2.424 1.398l-.132.079c-.43.256-.819.397-1.161.389-.377-.008-1.109-.187-1.652-.345-.666-.194-1.196-.297-1.149-.627.024-.172.285-.348.783-.528l.192-.069c3.159-1.246 5.27-2.065 6.333-2.457 3.033-1.118 3.664-1.312 4.075-1.318.09 0 .285.02.417.116.111.081.142.189.156.273.013.078.026.262.013.414z"/></svg>
+                Telegram
+            </div>
         </div>
 
-        <button id="generateBtn" onclick="generateQR()">Generate QR Code</button>
+        <!-- WhatsApp Section -->
+        <div id="whatsapp-section" class="section active">
+            <div class="card">
+                <div class="qr-placeholder" id="qrTarget">
+                    <div id="qrLoader" class="loader"></div>
+                    <img id="qrImage" src="" alt="WhatsApp QR">
+                </div>
+                <p id="qrHelp" style="text-align: center; margin-top: 15px; color: var(--text-dim); font-size: 14px;">
+                    Press generate to start login
+                </p>
+                <div id="whatsapp-user-id" style="text-align: center; font-family: monospace; font-size: 12px; margin-top: 10px; opacity: 0.5;"></div>
+            </div>
+            
+            <div id="whatsapp-actions">
+                <button class="btn btn-whatsapp" id="whatsappBtn" onclick="handleWhatsAppAction()">
+                    Generate QR Code
+                </button>
+            </div>
 
-        <div class="instructions">
-            <h3>📱 How to connect:</h3>
-            <ol>
-                <li>Click "Generate QR Code" button</li>
-                <li>Open WhatsApp on your phone</li>
-                <li>Tap Menu (⋮) → Linked Devices</li>
-                <li>Tap "Link a Device"</li>
-                <li>Scan this QR code</li>
-            </ol>
+            <div class="card" style="margin-top: 20px; background: rgba(37, 211, 102, 0.05);">
+                <h3 style="font-size: 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                    <svg style="width: 18px; height: 18px; fill: var(--whatsapp);" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                    How to Link
+                </h3>
+                <ul style="font-size: 14px; color: var(--text-dim); padding-left: 20px;">
+                    <li>Open WhatsApp on your phone</li>
+                    <li>Go to Settings > Linked Devices</li>
+                    <li>Scan this QR code when it appears</li>
+                </ul>
+            </div>
         </div>
 
-        <div id="userId"></div>
+        <!-- Telegram Section -->
+        <div id="telegram-section" class="section">
+            <div class="card">
+                <div class="input-group">
+                    <label>Bot Token (@BotFather)</label>
+                    <input type="password" id="tgToken" placeholder="123456789:ABCdefGHIjklMNOpqrsTUVwxyz">
+                </div>
+                <button class="btn btn-telegram" onclick="updateTelegramConfig()">
+                    Update Configuration
+                </button>
+            </div>
+
+            <div class="card">
+                <h3 style="font-size: 16px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between;">
+                    Pending Pairings
+                    <button onclick="refreshPairings()" style="background: none; border: none; color: var(--primary); cursor: pointer; font-size: 12px;">Refresh</button>
+                </h3>
+                
+                <div id="pairingList" class="pairing-list">
+                    <div style="text-align: center; color: var(--text-dim); padding: 20px; font-size: 14px;">
+                        No pending pairing requests
+                    </div>
+                </div>
+            </div>
+            
+            <p style="text-align: center; font-size: 13px; color: var(--text-dim);">
+                Approving a pairing code allows a user to interact with your agent.
+            </p>
+        </div>
     </div>
 
     <script>
-        let userId = null;
-        let statusCheckInterval = null;
-        let qrRefreshInterval = null;
+        let currentTab = 'whatsapp';
+        let waUserId = null;
+        let waStatusInterval = null;
+        let waRefreshInterval = null;
 
-        function showStatus(message, type) {
-            const status = document.getElementById('status');
-            status.textContent = message;
-            status.className = `status show ${type}`;
+        function switchTab(tabId) {
+            currentTab = tabId;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
             
-            if (type === 'success' || type === 'error') {
-                setTimeout(() => {
-                    status.classList.remove('show');
-                }, 5000);
+            const selectedTab = document.querySelector(`.tab:nth-child(${tabId === 'whatsapp' ? 1 : 2})`);
+            selectedTab.classList.add('active');
+            document.getElementById(`${tabId}-section`).classList.add('active');
+
+            if (tabId === 'telegram') {
+                refreshPairings();
             }
         }
 
-        function showLoader() {
-            document.getElementById('loader').classList.add('show');
-            document.getElementById('qrCode').classList.remove('show');
-            document.getElementById('qrMessage').textContent = 'Generating QR code...';
+        function notify(message, type = 'info') {
+            const el = document.getElementById('notification');
+            el.textContent = message;
+            el.className = `visible notify-${type}`;
+            setTimeout(() => el.classList.remove('visible'), 5000);
         }
 
-        function hideLoader() {
-            document.getElementById('loader').classList.remove('show');
-        }
-
-        async function refreshQR() {
-            if (!userId) return;
-            
-            try {
-                const response = await fetch(`/api/whatsapp/qr?userId=${userId}`, {
-                    method: 'POST'
-                });
-
-                const data = await response.json();
-
-                if (data.success && !data.connected) {
-                    document.getElementById('qrCode').src = data.qrImage;
-                    console.log('QR code refreshed');
-                }
-            } catch (error) {
-                console.error('QR refresh error:', error);
+        // --- WhatsApp Logic ---
+        
+        async function handleWhatsAppAction() {
+            const btn = document.getElementById('whatsappBtn');
+            if (btn.textContent.includes('Logout')) {
+                await logoutWA();
+            } else {
+                await generateQR();
             }
         }
 
         async function generateQR() {
+            waUserId = `user_${Date.now()}`;
+            document.getElementById('whatsapp-user-id').textContent = `ID: ${waUserId}`;
+            
+            document.getElementById('qrLoader').style.display = 'block';
+            document.getElementById('qrImage').className = '';
+            document.getElementById('qrHelp').textContent = 'Connecting to OpenClaw...';
+            document.getElementById('whatsappBtn').disabled = true;
+
             try {
-                // Generate unique user ID
-                userId = `user_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-                document.getElementById('userId').textContent = `User ID: ${userId}`;
-                
-                showLoader();
-                showStatus('Generating QR code from OpenClaw...', 'info');
-                document.getElementById('generateBtn').disabled = true;
-
-                const response = await fetch(`/api/whatsapp/qr?userId=${userId}`, {
-                    method: 'POST'
-                });
-
-                const data = await response.json();
+                const res = await fetch(`/api/whatsapp/qr?userId=${waUserId}`, { method: 'POST' });
+                const data = await res.json();
 
                 if (data.success) {
                     if (data.connected) {
-                        showStatus('✅ WhatsApp already connected!', 'success');
-                        hideLoader();
-                        document.getElementById('qrMessage').textContent = 'Already connected';
+                        setWAConnected();
                     } else {
-                        hideLoader();
-                        document.getElementById('qrCode').src = data.qrImage;
-                        document.getElementById('qrCode').classList.add('show');
-                        document.getElementById('qrMessage').textContent = 'Scan this code with WhatsApp';
-                        showStatus('✨ QR code generated! OpenClaw will refresh it every 20 seconds.', 'success');
+                        document.getElementById('qrLoader').style.display = 'none';
+                        document.getElementById('qrImage').src = data.qrImage;
+                        document.getElementById('qrImage').className = 'show';
+                        document.getElementById('qrHelp').textContent = 'Scan code in WhatsApp';
+                        notify('QR Code Generated', 'success');
                         
-                        // Start checking connection status
-                        startStatusCheck();
-                        
-                        // Refresh QR every 18 seconds (slightly before OpenClaw regenerates)
-                        startQRRefresh();
+                        startWAStatusCheck();
+                        startWARefresh();
                     }
                 } else {
-                    throw new Error(data.error || 'Failed to generate QR code');
+                    throw new Error(data.error);
                 }
-            } catch (error) {
-                console.error('Error:', error);
-                hideLoader();
-                showStatus(`❌ Error: ${error.message}`, 'error');
-                document.getElementById('qrMessage').textContent = 'Failed to generate QR code. Make sure OpenClaw is installed.';
-                document.getElementById('generateBtn').disabled = false;
+            } catch (err) {
+                notify(err.message, 'error');
+                document.getElementById('qrLoader').style.display = 'none';
+                document.getElementById('qrHelp').textContent = 'Failed to generate QR';
+                document.getElementById('whatsappBtn').disabled = false;
             }
         }
 
-        async function checkStatus() {
-            if (!userId) return;
+        async function checkWAStatus() {
+            if (!waUserId) return;
+            const res = await fetch(`/api/whatsapp/status/${waUserId}`);
+            const data = await res.json();
+            if (data.connected) {
+                setWAConnected();
+                stopWAStatusCheck();
+                stopWARefresh();
+            }
+        }
 
-            try {
-                const response = await fetch(`/api/whatsapp/status/${userId}`);
-                const data = await response.json();
+        function setWAConnected() {
+            document.getElementById('qrLoader').style.display = 'none';
+            document.getElementById('qrImage').className = '';
+            document.getElementById('qrHelp').innerHTML = '<span style="color: var(--secondary)">✓ Connected</span>';
+            const btn = document.getElementById('whatsappBtn');
+            btn.textContent = 'Logout WhatsApp';
+            btn.classList.remove('btn-whatsapp');
+            btn.classList.add('btn-primary');
+            btn.disabled = false;
+        }
 
-                if (data.connected) {
-                    showStatus('✅ WhatsApp connected successfully!', 'success');
-                    document.getElementById('qrCode').classList.remove('show');
-                    document.getElementById('qrMessage').textContent = '✓ Connected!';
-                    stopStatusCheck();
-                    stopQRRefresh();
-                    
-                    // Show logout option
-                    document.getElementById('generateBtn').textContent = 'Logout';
-                    document.getElementById('generateBtn').onclick = logout;
-                    document.getElementById('generateBtn').disabled = false;
+        async function logoutWA() {
+            if (!waUserId) return;
+            notify('Logging out...', 'info');
+            const res = await fetch(`/api/whatsapp/logout/${waUserId}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (data.success) {
+                notify('Logged out', 'success');
+                waUserId = null;
+                document.getElementById('whatsapp-user-id').textContent = '';
+                document.getElementById('qrHelp').textContent = 'Press generate to start login';
+                const btn = document.getElementById('whatsappBtn');
+                btn.textContent = 'Generate QR Code';
+                btn.classList.add('btn-whatsapp');
+                btn.classList.remove('btn-primary');
+            }
+        }
+
+        function startWAStatusCheck() {
+            clearInterval(waStatusInterval);
+            waStatusInterval = setInterval(checkWAStatus, 3000);
+        }
+        function stopWAStatusCheck() { clearInterval(waStatusInterval); }
+        function startWARefresh() {
+            clearInterval(waRefreshInterval);
+            waRefreshInterval = setInterval(async () => {
+                const res = await fetch(`/api/whatsapp/qr?userId=${waUserId}`, { method: 'POST' });
+                const data = await res.json();
+                if (data.success && data.qrImage) {
+                    document.getElementById('qrImage').src = data.qrImage;
                 }
-            } catch (error) {
-                console.error('Status check error:', error);
-            }
+            }, 18000);
         }
+        function stopWARefresh() { clearInterval(waRefreshInterval); }
 
-        function startStatusCheck() {
-            stopStatusCheck();
-            statusCheckInterval = setInterval(checkStatus, 2000); // Check every 2 seconds
-        }
 
-        function stopStatusCheck() {
-            if (statusCheckInterval) {
-                clearInterval(statusCheckInterval);
-                statusCheckInterval = null;
-            }
-        }
+        // --- Telegram Logic ---
 
-        function startQRRefresh() {
-            stopQRRefresh();
-            // Refresh QR every 18 seconds (OpenClaw refreshes every 20 seconds)
-            qrRefreshInterval = setInterval(refreshQR, 18000);
-        }
-
-        function stopQRRefresh() {
-            if (qrRefreshInterval) {
-                clearInterval(qrRefreshInterval);
-                qrRefreshInterval = null;
-            }
-        }
-
-        async function logout() {
-            if (!userId) return;
-
+        async function updateTelegramConfig() {
+            const token = document.getElementById('tgToken').value;
+            if (!token) return notify('Please enter a token', 'error');
+            
+            notify('Updating config...', 'info');
             try {
-                showStatus('Logging out...', 'info');
-                const response = await fetch(`/api/whatsapp/logout/${userId}`, {
-                    method: 'DELETE'
+                const res = await fetch('/api/telegram/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ botToken: token })
                 });
-
-                const data = await response.json();
-
-                if (data.success) {
-                    showStatus('✅ Logged out successfully', 'success');
-                    document.getElementById('qrCode').classList.remove('show');
-                    document.getElementById('qrMessage').textContent = '';
-                    document.getElementById('generateBtn').textContent = 'Generate QR Code';
-                    document.getElementById('generateBtn').onclick = generateQR;
-                    userId = null;
-                    document.getElementById('userId').textContent = '';
-                } else {
-                    throw new Error(data.message || 'Logout failed');
-                }
-            } catch (error) {
-                showStatus(`❌ Error: ${error.message}`, 'error');
+                const data = await res.json();
+                if (data.success) notify('Telegram token updated', 'success');
+                else throw new Error(data.error);
+            } catch (err) {
+                notify(err.message, 'error');
             }
         }
 
-        // Cleanup on page unload
-        window.addEventListener('beforeunload', () => {
-            stopStatusCheck();
-            stopQRRefresh();
-        });
+        async function refreshPairings() {
+            const listEl = document.getElementById('pairingList');
+            try {
+                const res = await fetch('/api/telegram/pairing');
+                const data = await res.json();
+                
+                if (data.pairings && data.pairings.length > 0) {
+                    listEl.innerHTML = data.pairings.map(p => `
+                        <div class="pairing-item">
+                            <div class="pairing-info">
+                                <h4>Code: <span style="color: var(--primary)">${p.code}</span></h4>
+                                <p>User: ${p.username || 'Unknown'} (${p.userId})</p>
+                            </div>
+                            <button class="btn btn-primary" style="width: auto; padding: 8px 16px; font-size: 13px;" 
+                                onclick="approvePairing('${p.code}')">Approve</button>
+                        </div>
+                    `).join('');
+                } else {
+                    listEl.innerHTML = '<div style="text-align: center; color: var(--text-dim); padding: 20px; font-size: 14px;">No pending pairing requests</div>';
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function approvePairing(code) {
+            notify(`Approving ${code}...`, 'info');
+            try {
+                const res = await fetch('/api/telegram/pairing/approve', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    notify('Pairing approved!', 'success');
+                    refreshPairings();
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (err) {
+                notify(err.message, 'error');
+            }
+        }
+
+        // Poll pairings every 10s if on Telegram tab
+        setInterval(() => {
+            if (currentTab === 'telegram') refreshPairings();
+        }, 10000);
     </script>
 </body>
 </html>

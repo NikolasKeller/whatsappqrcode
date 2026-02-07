@@ -1,7 +1,7 @@
 {
-  "name": "openclaw-whatsapp-qr-server",
-  "version": "2.0.0",
-  "description": "Automated WhatsApp QR code generation server for OpenClaw - converts ASCII QR to PNG",
+  "name": "clawchannels-gateway-ui",
+  "version": "2.1.0",
+  "description": "Multi-channel connector for OpenClaw (WhatsApp, Telegram)",
   "main": "src/node/server.js",
   "scripts": {
     "start": "node src/node/server.js",
