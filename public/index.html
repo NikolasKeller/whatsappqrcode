@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connect WhatsApp - OpenClaw</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .qr-container {
+            background: #f5f5f5;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #qrCode {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            display: none;
+        }
+
+        #qrCode.show {
+            display: block;
+        }
+
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+
+        .loader.show {
+            display: block;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .status {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+            font-size: 14px;
+        }
+
+        .status.show {
+            display: block;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .instructions {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 5px;
+        }
+
+        .instructions h3 {
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .instructions ol {
+            margin-left: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+        }
+
+        #userId {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            color: #666;
+            margin-top: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 Connect WhatsApp</h1>
+        <p class="subtitle">Scan the QR code with WhatsApp to connect your account</p>
+
+        <div id="status" class="status"></div>
+
+        <div class="qr-container">
+            <div id="loader" class="loader"></div>
+            <img id="qrCode" alt="WhatsApp QR Code">
+            <p id="qrMessage" style="color: #666; margin-top: 15px;"></p>
+        </div>
+
+        <button id="generateBtn" onclick="generateQR()">Generate QR Code</button>
+
+        <div class="instructions">
+            <h3>📱 How to connect:</h3>
+            <ol>
+                <li>Click "Generate QR Code" button</li>
+                <li>Open WhatsApp on your phone</li>
+                <li>Tap Menu (⋮) → Linked Devices</li>
+                <li>Tap "Link a Device"</li>
+                <li>Scan this QR code</li>
+            </ol>
+        </div>
+
+        <div id="userId"></div>
+    </div>
+
+    <script>
+        let userId = null;
+        let statusCheckInterval = null;
+        let qrRefreshInterval = null;
+
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status show ${type}`;
+            
+            if (type === 'success' || type === 'error') {
+                setTimeout(() => {
+                    status.classList.remove('show');
+                }, 5000);
+            }
+        }
+
+        function showLoader() {
+            document.getElementById('loader').classList.add('show');
+            document.getElementById('qrCode').classList.remove('show');
+            document.getElementById('qrMessage').textContent = 'Generating QR code...';
+        }
+
+        function hideLoader() {
+            document.getElementById('loader').classList.remove('show');
+        }
+
+        async function refreshQR() {
+            if (!userId) return;
+            
+            try {
+                const response = await fetch(`/api/whatsapp/qr?userId=${userId}`, {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                if (data.success && !data.connected) {
+                    document.getElementById('qrCode').src = data.qrImage;
+                    console.log('QR code refreshed');
+                }
+            } catch (error) {
+                console.error('QR refresh error:', error);
+            }
+        }
+
+        async function generateQR() {
+            try {
+                // Generate unique user ID
+                userId = `user_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+                document.getElementById('userId').textContent = `User ID: ${userId}`;
+                
+                showLoader();
+                showStatus('Generating QR code from OpenClaw...', 'info');
+                document.getElementById('generateBtn').disabled = true;
+
+                const response = await fetch(`/api/whatsapp/qr?userId=${userId}`, {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    if (data.connected) {
+                        showStatus('✅ WhatsApp already connected!', 'success');
+                        hideLoader();
+                        document.getElementById('qrMessage').textContent = 'Already connected';
+                    } else {
+                        hideLoader();
+                        document.getElementById('qrCode').src = data.qrImage;
+                        document.getElementById('qrCode').classList.add('show');
+                        document.getElementById('qrMessage').textContent = 'Scan this code with WhatsApp';
+                        showStatus('✨ QR code generated! OpenClaw will refresh it every 20 seconds.', 'success');
+                        
+                        // Start checking connection status
+                        startStatusCheck();
+                        
+                        // Refresh QR every 18 seconds (slightly before OpenClaw regenerates)
+                        startQRRefresh();
+                    }
+                } else {
+                    throw new Error(data.error || 'Failed to generate QR code');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                hideLoader();
+                showStatus(`❌ Error: ${error.message}`, 'error');
+                document.getElementById('qrMessage').textContent = 'Failed to generate QR code. Make sure OpenClaw is installed.';
+                document.getElementById('generateBtn').disabled = false;
+            }
+        }
+
+        async function checkStatus() {
+            if (!userId) return;
+
+            try {
+                const response = await fetch(`/api/whatsapp/status/${userId}`);
+                const data = await response.json();
+
+                if (data.connected) {
+                    showStatus('✅ WhatsApp connected successfully!', 'success');
+                    document.getElementById('qrCode').classList.remove('show');
+                    document.getElementById('qrMessage').textContent = '✓ Connected!';
+                    stopStatusCheck();
+                    stopQRRefresh();
+                    
+                    // Show logout option
+                    document.getElementById('generateBtn').textContent = 'Logout';
+                    document.getElementById('generateBtn').onclick = logout;
+                    document.getElementById('generateBtn').disabled = false;
+                }
+            } catch (error) {
+                console.error('Status check error:', error);
+            }
+        }
+
+        function startStatusCheck() {
+            stopStatusCheck();
+            statusCheckInterval = setInterval(checkStatus, 2000); // Check every 2 seconds
+        }
+
+        function stopStatusCheck() {
+            if (statusCheckInterval) {
+                clearInterval(statusCheckInterval);
+                statusCheckInterval = null;
+            }
+        }
+
+        function startQRRefresh() {
+            stopQRRefresh();
+            // Refresh QR every 18 seconds (OpenClaw refreshes every 20 seconds)
+            qrRefreshInterval = setInterval(refreshQR, 18000);
+        }
+
+        function stopQRRefresh() {
+            if (qrRefreshInterval) {
+                clearInterval(qrRefreshInterval);
+                qrRefreshInterval = null;
+            }
+        }
+
+        async function logout() {
+            if (!userId) return;
+
+            try {
+                showStatus('Logging out...', 'info');
+                const response = await fetch(`/api/whatsapp/logout/${userId}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showStatus('✅ Logged out successfully', 'success');
+                    document.getElementById('qrCode').classList.remove('show');
+                    document.getElementById('qrMessage').textContent = '';
+                    document.getElementById('generateBtn').textContent = 'Generate QR Code';
+                    document.getElementById('generateBtn').onclick = generateQR;
+                    userId = null;
+                    document.getElementById('userId').textContent = '';
+                } else {
+                    throw new Error(data.message || 'Logout failed');
+                }
+            } catch (error) {
+                showStatus(`❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            stopStatusCheck();
+            stopQRRefresh();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+# WhatsApp QR Server Systemd Service
+# Copy this file to: /etc/systemd/system/whatsapp-qr.service
+# Then run:
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable whatsapp-qr
+#   sudo systemctl start whatsapp-qr
+
+[Unit]
+Description=WhatsApp QR Code Server for OpenClaw
+After=network.target
+
+[Service]
+Type=simple
+User=YOUR_USERNAME
+WorkingDirectory=/path/to/your/whatsapp-qr-server
+Environment="NODE_ENV=production"
+Environment="PORT=3000"
+
+# For Node.js version
+ExecStart=/usr/bin/node src/node/server.js
+
+# For Python version (uncomment and comment above line)
+# ExecStart=/path/to/your/venv/bin/python src/python/server.py
+
+Restart=always
+RestartSec=10
+StandardOutput=syslog
+StandardError=syslog
+SyslogIdentifier=whatsapp-qr
+
+[Install]
+WantedBy=multi-user.target
